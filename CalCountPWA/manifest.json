@@ -1,0 +1,17 @@
+{
+  "name": "Journable",
+  "short_name": "Journable",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Vibrant Nutrition Tracking & AI Food Scanner",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

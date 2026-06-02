@@ -1,0 +1,9 @@
+[
+  { "id": 1, "name": "Apple", "calories": 95, "unit": "1 medium" },
+  { "id": 2, "name": "Banana", "calories": 105, "unit": "1 medium" },
+  { "id": 3, "name": "Palak Paneer", "calories": 250, "unit": "small bowl" },
+  { "id": 4, "name": "Masala Dosa", "calories": 250, "unit": "1 piece" },
+  { "id": 5, "name": "Dal Makhani", "calories": 300, "unit": "small bowl" },
+  { "id": 6, "name": "Chole Bhature", "calories": 450, "unit": "1 plate" },
+  { "id": 7, "name": "Paneer Tikka", "calories": 280, "unit": "1 serving" }
+]

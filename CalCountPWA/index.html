@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Journable - CalCount Light</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===================== AUTH MODAL ===================== -->
+  <div class="modal-backdrop" id="auth-backdrop" style="display:none;">
+    <div class="modal auth-modal" style="text-align: center; max-width: 380px;">
+      <div style="font-size: 3rem; margin-bottom: 10px;">☁️</div>
+      <h2>Cloud Sync</h2>
+      <p class="ob-subtitle" style="margin-bottom: 20px;">Use a username and a 4-digit PIN to securely save and sync your meals across all your devices.</p>
+      
+      <div class="form-group" style="text-align: left;">
+        <label>Username</label>
+        <input type="text" id="auth-username" placeholder="e.g. jsmith22" autocomplete="off" style="width: 100%; box-sizing: border-box; text-align: left;">
+      </div>
+      
+      <div class="form-group" style="text-align: left;">
+        <label>4-Digit PIN</label>
+        <input type="password" id="auth-pin" placeholder="••••" maxlength="4" autocomplete="off" inputmode="numeric" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 12px; font-size: 1.5rem;">
+      </div>
+
+      <div class="ob-nav" style="margin-top: 25px;">
+        <button class="btn-ghost" onclick="closeAuth()">Cancel</button>
+        <button class="btn-primary" onclick="submitAuth()">Login / Sync</button>
+      </div>
+    </div>
+  </div>
+  <!-- ============================================================ -->
+
+  <!-- ===================== ONBOARDING MODAL ===================== -->
+  <div class="modal-backdrop" id="onboarding-backdrop">
+    <div class="modal onboarding-modal" id="onboarding-modal">
+      <div class="ob-progress-bar"><div class="ob-progress-fill" id="ob-progress-fill"></div></div>
+
+      <!-- Step 1: Welcome -->
+      <div class="ob-step active" id="ob-step-1">
+        <div class="ob-icon">🥗</div>
+        <h2>Welcome to Journable</h2>
+        <p>Let's set up your profile so we can calculate your ideal calorie and macro goals. Takes less than a minute!</p>
+        <button class="btn-primary" onclick="nextStep(1)">Get Started</button>
+      </div>
+
+      <!-- Step 2: Basic Info -->
+      <div class="ob-step" id="ob-step-2">
+        <h2>About You</h2>
+        <p class="ob-subtitle">We need a few basics to compute your BMR.</p>
+        <div class="form-group">
+          <label>Age</label>
+          <div class="input-row">
+            <input type="number" id="ob-age" placeholder="e.g. 25" min="10" max="100">
+            <span class="unit">yrs</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btn-male" onclick="selectGender('male')">Male</button>
+            <button class="toggle-btn" id="btn-female" onclick="selectGender('female')">Female</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Height</label>
+          <div class="input-row">
+            <input type="number" id="ob-height" placeholder="e.g. 175" min="100" max="250">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-ghost" onclick="prevStep(2)">Back</button>
+          <button class="btn-primary" onclick="nextStep(2)">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Weight -->
+      <div class="ob-step" id="ob-step-3">
+        <h2>Your Weight</h2>
+        <p class="ob-subtitle">Tell us your current and goal weight.</p>
+        <div class="form-group">
+          <label>Current Weight</label>
+          <div class="input-row">
+            <input type="number" id="ob-weight" placeholder="e.g. 75" min="30" max="300">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Goal Weight</label>
+          <div class="input-row">
+            <input type="number" id="ob-goal-weight" placeholder="e.g. 70" min="30" max="300">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-ghost" onclick="prevStep(3)">Back</button>
+          <button class="btn-primary" onclick="nextStep(3)">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Activity Level -->
+      <div class="ob-step" id="ob-step-4">
+        <h2>Activity Level</h2>
+        <p class="ob-subtitle">How active are you on a typical week?</p>
+        <div class="activity-options" id="activity-options">
+          <div class="activity-option active" data-val="1.2" onclick="selectActivity(this)">
+            <span class="ao-icon">🛋️</span>
+            <span class="ao-title">Sedentary</span>
+            <span class="ao-sub">Little or no exercise</span>
+          </div>
+          <div class="activity-option" data-val="1.375" onclick="selectActivity(this)">
+            <span class="ao-icon">🚶</span>
+            <span class="ao-title">Lightly Active</span>
+            <span class="ao-sub">1–3 days/week</span>
+          </div>
+          <div class="activity-option" data-val="1.55" onclick="selectActivity(this)">
+            <span class="ao-icon">🏃</span>
+            <span class="ao-title">Moderately Active</span>
+            <span class="ao-sub">3–5 days/week</span>
+          </div>
+          <div class="activity-option" data-val="1.725" onclick="selectActivity(this)">
+            <span class="ao-icon">💪</span>
+            <span class="ao-title">Very Active</span>
+            <span class="ao-sub">6–7 days/week</span>
+          </div>
+          <div class="activity-option" data-val="1.9" onclick="selectActivity(this)">
+            <span class="ao-icon">🏋️</span>
+            <span class="ao-title">Super Active</span>
+            <span class="ao-sub">Hard training daily</span>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-ghost" onclick="prevStep(4)">Back</button>
+          <button class="btn-primary" onclick="nextStep(4)">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Goal -->
+      <div class="ob-step" id="ob-step-5">
+        <h2>What's Your Goal?</h2>
+        <p class="ob-subtitle">This adjusts your daily calorie target.</p>
+        <div class="activity-options" id="goal-options">
+          <div class="activity-option" data-val="-500" onclick="selectGoalType(this)">
+            <span class="ao-icon">⬇️</span>
+            <span class="ao-title">Lose Weight</span>
+            <span class="ao-sub">500 kcal deficit</span>
+          </div>
+          <div class="activity-option active" data-val="0" onclick="selectGoalType(this)">
+            <span class="ao-icon">⚖️</span>
+            <span class="ao-title">Maintain Weight</span>
+            <span class="ao-sub">At maintenance calories</span>
+          </div>
+          <div class="activity-option" data-val="500" onclick="selectGoalType(this)">
+            <span class="ao-icon">⬆️</span>
+            <span class="ao-title">Gain Muscle</span>
+            <span class="ao-sub">500 kcal surplus</span>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn-ghost" onclick="prevStep(5)">Back</button>
+          <button class="btn-primary" onclick="finishOnboarding()">Calculate My Goals</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ============================================================ -->
+
+
+  <!-- ===================== SETTINGS MODAL ===================== -->
+  <div class="modal-backdrop" id="settings-backdrop" style="display:none;">
+    <div class="modal settings-modal">
+      <div class="modal-header">
+        <h2>My Goals & Profile</h2>
+        <button class="icon-btn" onclick="closeSettings()"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h3>Personal Info</h3>
+          <div class="form-group">
+            <label>Age (yrs)</label>
+            <div class="input-row"><input type="number" id="s-age" min="10" max="100"><span class="unit">yrs</span></div>
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="s-btn-male" onclick="sSelectGender('male')">Male</button>
+              <button class="toggle-btn" id="s-btn-female" onclick="sSelectGender('female')">Female</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Height (cm)</label>
+            <div class="input-row"><input type="number" id="s-height" min="100" max="250"><span class="unit">cm</span></div>
+          </div>
+          <div class="form-group">
+            <label>Current Weight (kg)</label>
+            <div class="input-row"><input type="number" id="s-weight" min="30" max="300"><span class="unit">kg</span></div>
+          </div>
+          <div class="form-group">
+            <label>Goal Weight (kg)</label>
+            <div class="input-row"><input type="number" id="s-goal-weight" min="30" max="300"><span class="unit">kg</span></div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Activity & Goal</h3>
+          <div class="form-group">
+            <label>Activity Level</label>
+            <select id="s-activity">
+              <option value="1.2">Sedentary (little/no exercise)</option>
+              <option value="1.375">Lightly Active (1–3 days/week)</option>
+              <option value="1.55">Moderately Active (3–5 days/week)</option>
+              <option value="1.725">Very Active (6–7 days/week)</option>
+              <option value="1.9">Super Active (hard training daily)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Goal Type</label>
+            <select id="s-goal-type">
+              <option value="-500">Lose Weight (−500 kcal)</option>
+              <option value="0">Maintain Weight</option>
+              <option value="500">Gain Muscle (+500 kcal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Override Daily Targets (optional)</h3>
+          <p class="ob-subtitle" style="margin-bottom:12px;">Leave blank to auto-calculate from profile.</p>
+          <div class="form-group">
+            <label>Calorie Goal (kcal)</label>
+            <div class="input-row"><input type="number" id="s-cal-override" placeholder="Auto"><span class="unit">kcal</span></div>
+          </div>
+          <div class="form-group">
+            <label>Carbs Goal (g)</label>
+            <div class="input-row"><input type="number" id="s-carbs-override" placeholder="Auto"><span class="unit">g</span></div>
+          </div>
+          <div class="form-group">
+            <label>Protein Goal (g)</label>
+            <div class="input-row"><input type="number" id="s-protein-override" placeholder="Auto"><span class="unit">g</span></div>
+          </div>
+          <div class="form-group">
+            <label>Fat Goal (g)</label>
+            <div class="input-row"><input type="number" id="s-fat-override" placeholder="Auto"><span class="unit">g</span></div>
+          </div>
+        </div>
+
+        <div class="computed-preview" id="computed-preview" style="display:none;">
+          <h3>Computed Targets</h3>
+          <div class="preview-grid">
+            <div class="preview-item"><span class="pv" id="prev-cal">—</span><span class="pl">Calories</span></div>
+            <div class="preview-item"><span class="pv" id="prev-carbs">—</span><span class="pl">Carbs (g)</span></div>
+            <div class="preview-item"><span class="pv" id="prev-prot">—</span><span class="pl">Protein (g)</span></div>
+            <div class="preview-item"><span class="pv" id="prev-fat">—</span><span class="pl">Fat (g)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeSettings()">Cancel</button>
+        <button class="btn-primary" onclick="saveSettings()">Save & Recalculate</button>
+      </div>
+    </div>
+  </div>
+  <!-- ============================================================ -->
+
+
+  <!-- Overlay for Sidebar -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Sidebar Drawer -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>Journable</h2>
+    </div>
+    <div class="sidebar-menu">
+      <div class="menu-item" onclick="openSettings(); closeSidebar();"><span class="material-icons-outlined">flag</span> Daily Goals</div>
+      <div class="menu-item" onclick="alert('Coming Soon: View your weekly calorie and macro trends.'); closeSidebar();"><span class="material-icons-outlined">bar_chart</span> Weekly Summary</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Track your weight loss/gain progress over time.'); closeSidebar();"><span class="material-icons-outlined">monitor_weight</span> Weight Tracker</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Set reminders to log meals and drink water.'); closeSidebar();"><span class="material-icons-outlined">notifications</span> Reminders</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Detailed hydration statistics and history.'); closeSidebar();"><span class="material-icons-outlined">water_drop</span> Water Tracker</div>
+      <hr>
+      <div class="menu-item" onclick="openAuth(); closeSidebar();"><span class="material-icons-outlined">login</span> Login / Cloud Sync</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Refer friends to unlock premium features.'); closeSidebar();"><span class="material-icons-outlined">card_giftcard</span> Referral Code</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Terms of Service and Privacy Policy details.'); closeSidebar();"><span class="material-icons-outlined">shield</span> Terms &amp; Privacy</div>
+      <div class="menu-item" onclick="alert('Coming Soon: Contact support and leave feedback.'); closeSidebar();"><span class="material-icons-outlined">feedback</span> Feedback &amp; Support</div>
+      <div class="menu-item" id="sidebar-settings-btn" onclick="openSettings(); closeSidebar();"><span class="material-icons-outlined">settings</span> Settings</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="top-nav">
+      <button class="icon-btn" id="menu-btn"><span class="material-icons">menu</span></button>
+      <h1 id="top-date-label">Yesterday <span class="material-icons">arrow_drop_down</span></h1>
+      <div class="nav-actions">
+        <span class="streak"><span class="material-icons">bolt</span> 2</span>
+        <button class="icon-btn"><span class="material-icons-outlined">share</span></button>
+      </div>
+    </header>
+
+    <!-- Calendar Strip -->
+    <div class="calendar-strip" id="calendar-strip"></div>
+
+    <div class="main-content">
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="card cal-card">
+          <div class="card-title">🔥 Calories</div>
+          <div class="cal-stats">
+            <div class="stat"><span class="val" id="val-food">0</span><span class="lbl">Food</span></div>
+            <div class="stat"><span class="val" id="val-exercise">0</span><span class="lbl">Exercise</span></div>
+            <div class="stat highlight"><span class="val" id="val-remaining">—</span><span class="lbl">Remaining</span></div>
+          </div>
+        </div>
+
+        <div class="card macro-card">
+          <div class="card-title"><span class="material-icons-outlined" style="font-size:16px; color:#E91E63; vertical-align:text-bottom;">pie_chart</span> Macros</div>
+          <div class="macro-stats">
+            <div class="m-stat">
+              <div class="m-val"><span id="m-carbs-val">0</span><span class="small" id="m-carbs-goal">/150</span></div>
+              <div class="m-lbl">Carbs (g)</div>
+              <div class="m-bar"><div class="m-fill filler-carbs" id="bar-carbs" style="width:0%"></div></div>
+            </div>
+            <div class="m-stat">
+              <div class="m-val"><span id="m-protein-val">0</span><span class="small" id="m-protein-goal">/75</span></div>
+              <div class="m-lbl">Protein (g)</div>
+              <div class="m-bar"><div class="m-fill filler-protein" id="bar-protein" style="width:0%"></div></div>
+            </div>
+            <div class="m-stat" style="margin-right:0;">
+              <div class="m-val"><span id="m-fat-val">0</span><span class="small" id="m-fat-goal">/45</span></div>
+              <div class="m-lbl">Fat (g)</div>
+              <div class="m-bar"><div class="m-fill filler-fat" id="bar-fat" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widgets -->
+      <div class="widgets">
+        <div class="widget water-widget">
+          <div class="w-header">Water: <span id="water-total">0.0</span>L</div>
+          <div class="w-body">
+            <button class="w-btn" id="btn-water-sub"><span class="material-icons">remove</span></button>
+            <div class="w-center">
+              <div class="w-main" id="water-cups">0 Cups</div>
+              <div class="w-sub" id="water-remain">12 Cups Remaining</div>
+            </div>
+            <button class="w-btn" id="btn-water-add"><span class="material-icons">add</span></button>
+          </div>
+        </div>
+
+        <div class="widget journable-widget">
+          <div class="j-header"><span class="material-icons-outlined" style="color:#2196F3;">inventory_2</span> <b>Journable</b></div>
+          <p>Your report for last week is ready. Take a moment to review your progress.</p>
+          <div class="j-actions">
+            <button><span class="material-icons">visibility</span> View</button>
+            <button><span class="material-icons-outlined">share</span> Share</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed -->
+      <div id="activity-feed" class="feed">
+        <div class="empty-feed-msg">No entries yet. Tell Journable what you ate or snap a photo!</div>
+      </div>
+
+      <div style="height: 110px;"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Input Bar -->
+  <div class="bottom-input-bar">
+    <input type="text" id="nlp-input" placeholder="What did you eat or exercise?">
+    <div class="bar-actions">
+      <button class="icon-btn"><span class="material-icons-outlined">bookmark_border</span></button>
+      <button class="icon-btn"><span class="material-icons-outlined">image</span></button>
+      <label for="camera-upload" class="icon-btn" style="cursor:pointer; margin:0; display:flex; align-items:center;">
+        <span class="material-icons-outlined">photo_camera</span>
+      </label>
+      <input type="file" id="camera-upload" accept="image/*" capture="environment" style="display:none;">
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.85); z-index:9999; align-items:center; justify-content:center; flex-direction:column;">
+    <div style="width:44px;height:44px;border:4px solid #e0e0e0; border-top:4px solid #4CAF50; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+    <p style="margin-top:18px; font-weight:600; color:#555; font-size:1rem;" id="loading-text">Analyzing...</p>
+  </div>
+
+  <style>
+    @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-8px);} to{opacity:1;transform:translateY(0);} }
+  </style>
+
+  <script src="./js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(registration => {
+          console.log('SW registered: ', registration);
+        }).catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
